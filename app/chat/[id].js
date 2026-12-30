@@ -111,6 +111,8 @@ export default function ChatThread() {
         <View style={styles.head}>
           <TouchableOpacity onPress={() => router.back()}><Text style={styles.back}>←</Text></TouchableOpacity>
           <Text style={styles.title}>Discussion</Text>
+<TouchableOpacity onPress={() => { try { router.push({ pathname: "/calls/video", params: { callID: String(id || "boom_call") } }); } catch (_) {} }} hitSlop={10}><Text style={{ fontSize: 18 }}>📹</Text></TouchableOpacity>
+<TouchableOpacity onPress={() => { try { router.push({ pathname: "/calls/voice", params: { callID: String(id || "boom_call") } }); } catch (_) {} }} hitSlop={10}><Text style={{ fontSize: 18 }}>📞</Text></TouchableOpacity>
           <TouchableOpacity onPress={() => { try { router.push("/settings"); } catch (_) {} }} hitSlop={10}>
             <Text style={{ fontSize: 18 }}>⚙️</Text>
           </TouchableOpacity>

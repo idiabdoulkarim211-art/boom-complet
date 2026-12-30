@@ -1,33 +1,56 @@
-import React from "react";
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import { Image } from "expo-image";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { router } from "expo-router";
-import { colors } from "../../src/theme/colors";
+import React, { useEffect, useState } from "react";
+import { View, Text, StyleSheet } from "react-native";
+import { useLocalSearchParams, router } from "expo-router";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { ZegoUIKitPrebuiltCall, ONE_ON_ONE_VOICE_CALL_CONFIG } from "@zegocloud/zego-uikit-prebuilt-call-rn";
+
+const clean = (s) => String(s || "").replace(/[^a-zA-Z0-9_]/g, "_");
 
 export default function Screen() {
+  const params = useLocalSearchParams();
+  const [me, setMe] = useState(null);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const raw = await AsyncStorage.getItem("boom-user");
+        if (raw) setMe(JSON.parse(raw));
+      } catch (e) {}
+    })();
+  }, []);
+
+  const callID = clean(params.callID || params.id || "boom_call");
+
+  if (!me) {
+    return (
+      <View style={s.c}>
+        <Text style={s.t}>Connexion appel...</Text>
+      </View>
+    );
+  }
+
+  const userID = clean(me.phone || me.id || "user1").replace(/^_+/, "") || "user1";
+
   return (
-    <SafeAreaView style={styles.root} edges={["top"]}>
-      <View style={styles.head}>
-        <TouchableOpacity onPress={() => { try { router.back(); } catch (_) {} }}><Text style={styles.back}>←</Text></TouchableOpacity>
-        <Text style={styles.title}>Appel vocal</Text>
-        <Image source={require("../../assets/logo.png")} style={styles.logo} contentFit="contain" />
-      </View>
-      <View style={styles.empty}>
-        <Text style={styles.emptyT}>Appel non disponible</Text>
-        <Text style={styles.hint}>Le vrai appel sera branché bientôt</Text>
-      </View>
-    </SafeAreaView>
+    <View style={{ flex: 1 }}>
+      <ZegoUIKitPrebuiltCall
+        appID={Number(process.env.EXPO_PUBLIC_APP_ID)}
+        appSign={process.env.EXPO_PUBLIC_EXTRA_SECRET}
+        userID={userID}
+        userName={me.name || userID}
+        callID={callID}
+        config={{
+          ...ONE_ON_ONE_VOICE_CALL_CONFIG,
+          turnOnCameraWhenJoining: false,
+          onCallEnd: () => { try { router.back(); } catch (e) {} },
+          onHangUp: () => { try { router.back(); } catch (e) {} },
+        }}
+      />
+    </View>
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg },
-  head: { flexDirection: "row", alignItems: "center", paddingHorizontal: 14, gap: 8 },
-  back: { color: colors.text, fontSize: 26, width: 32 },
-  title: { flex: 1, textAlign: "center", color: colors.text, fontWeight: "900", fontSize: 17 },
-  logo: { width: 28, height: 28 },
-  empty: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
-  emptyT: { color: colors.text, fontWeight: "700", textAlign: "center" },
-  hint: { color: colors.muted, marginTop: 8, textAlign: "center" },
+const s = StyleSheet.create({
+  c: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#000" },
+  t: { color: "#fff", fontWeight: "700" },
 });
