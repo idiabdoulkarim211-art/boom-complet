@@ -142,7 +142,6 @@ export default function Sports() {
           <View style={{ height: 40 }} />
         </ScrollView>
       )}
-    </View>
 </SafeAreaView>
   );
 }
