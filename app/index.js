@@ -160,7 +160,7 @@ export default function Index() {
         };
         await saveLocalUser(u);
         await goHome();
-      } catch (_) {
+      } catch (e) {
         setError(e?.message || "Inscription impossible");
       }
     } finally {

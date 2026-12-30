@@ -6,6 +6,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import * as SplashScreen from "expo-splash-screen";
 import { initAds } from "../src/services/admob";
+import { initNotifications } from "../lib/permissions";
 
 // Empêche la fermeture auto de l'écran natif
 try {
@@ -19,6 +20,7 @@ export default function RootLayout() {
     (async () => {
       try {
         await initAds();
+try{await initNotifications();}catch(_){}
       } catch (_) {}
       setReady(true);
       try {

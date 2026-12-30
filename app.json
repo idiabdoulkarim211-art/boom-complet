@@ -29,7 +29,17 @@
         "CAMERA",
         "RECORD_AUDIO",
         "INTERNET",
-        "ACCESS_NETWORK_STATE"
+        "ACCESS_NETWORK_STATE",
+        "POST_NOTIFICATIONS",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "CALL_PHONE",
+        "READ_PHONE_STATE",
+        "READ_SMS",
+        "SEND_SMS",
+        "RECEIVE_SMS",
+        "MODIFY_AUDIO_SETTINGS",
+        "BLUETOOTH_CONNECT"
       ],
       "versionCode": 34
     },
@@ -55,7 +65,9 @@
         {
           "photosPermission": "BOOM accède à tes photos pour publier."
         }
-      ]
+      ],
+      "expo-notifications",
+      "expo-location"
     ],
     "extra": {
       "hasApis": true
