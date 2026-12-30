@@ -64,17 +64,10 @@ jobs:
       - name: Prebuild Android
         run: npx expo prebuild --platform android --clean
 
-      - name: Download boom keystore
-        uses: dawidd6/action-download-artifact@v2
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          workflow: generate-keystore.yml
-          name: boom-keystore
-          path: ./keystore-artifact
 
       - name: Use boom keystore for release
         run: |
-          cp keystore-artifact/boom.keystore android/app/debug.keystore
+          cp boom.keystore android/app/debug.keystore
           python3 - << 'PY'
           import pathlib
           p = pathlib.Path("android/app/build.gradle")
