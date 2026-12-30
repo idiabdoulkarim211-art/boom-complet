@@ -1,3 +1,4 @@
+import * as WebBrowser from "expo-web-browser";
 import React, { useEffect, useState, useMemo } from "react";
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator,
@@ -8,7 +9,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
 import { COUNTRY_CODES } from "../src/data/countries";
-import { signInEmail, signUpEmail, signInPhone, signUpPhone, getSession } from "../src/services/auth";
+import { signInEmail, signUpEmail, signInPhone, signUpPhone, getSession   signInOAuth,
+  finishOAuthLogin,
+} from "../src/services/auth";
 
 async function goHome() {
   try {
@@ -169,10 +172,21 @@ export default function Index() {
   };
 
   /** Social OAuth : pas de faux comptes. Affiche Bientôt tant que non branché. */
-  const socialLogin = async (provider) => {
-    setError("");
-    const label = provider === "google" ? "Google" : provider === "facebook" ? "Facebook" : "Apple";
-    setError(label + " : bientôt disponible");
+    const socialLogin = async (provider) => {
+    try {
+      setError("");
+      const url = await signInOAuth(provider);
+      const result = await WebBrowser.openAuthSessionAsync(url, "boom://auth/callback");
+      if (result.type !== "success" || !result.url) {
+        setError("Connexion annulée.");
+        return;
+      }
+      const data = await finishOAuthLogin(result.url);
+      saveLocalUser(data.user);
+      goHome();
+    } catch (e) {
+      setError(e?.message || "Connexion impossible");
+    }
   };
 
   if (!ready) {

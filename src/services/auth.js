@@ -141,3 +141,49 @@ export async function toggleFollow(followingId) {
     return false;
   }
 }
+
+export async function signInOAuth(provider) {
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider,
+    options: { redirectTo: "boom://auth/callback", skipBrowserRedirect: true },
+  });
+  if (error) throw new Error(error.message || "Connexion impossible");
+  if (!data?.url) throw new Error("Connexion impossible");
+  return data.url;
+}
+
+function oauthParam(url, name) {
+  const m = url.match(new RegExp("[?&#]" + name + "=([^&#]+)"));
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
+export async function finishOAuthLogin(url) {
+  const code = oauthParam(url, "code");
+  let data;
+  if (code) {
+    const r = await supabase.auth.exchangeCodeForSession(code);
+    if (r.error) throw new Error(r.error.message || "Connexion impossible");
+    data = r.data;
+  } else {
+    const at = oauthParam(url, "access_token");
+    const rt = oauthParam(url, "refresh_token");
+    if (!at || !rt) throw new Error("Connexion annulée");
+    const r = await supabase.auth.setSession(at, rt);
+    if (r.error) throw new Error(r.error.message || "Connexion impossible");
+    data = r.data;
+  }
+  const user = data?.user;
+  if (user) {
+    const meta = user.user_metadata || {};
+    const base = (user.email || "user").split("@")[0].replace(/[^a-zA-Z0-9_]/g, "").toLowerCase() || "user";
+    const un = base + Math.floor(1000 + Math.random() * 9000);
+    await supabase.from("profiles").upsert({
+      id: user.id,
+      username: un,
+      full_name: meta.full_name || meta.name || "",
+      avatar_url: meta.avatar_url || meta.picture || null,
+    }, { onConflict: "id", ignoreDuplicates: true });
+  }
+  if (data?.session) await AsyncStorage.setItem("boom-logged", "true");
+  return data;
+}
