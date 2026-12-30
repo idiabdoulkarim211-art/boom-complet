@@ -1,0 +1,118 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write .env from secrets
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+          EXPO_PUBLIC_ADMOB_APP_ID: ${{ secrets.EXPO_PUBLIC_ADMOB_APP_ID }}
+          EXPO_PUBLIC_ADMOB_BANNER: ${{ secrets.EXPO_PUBLIC_ADMOB_BANNER }}
+          EXPO_PUBLIC_ADMOB_REWARDED: ${{ secrets.EXPO_PUBLIC_ADMOB_REWARDED }}
+          EXPO_PUBLIC_ADMOB_INTERSTITIAL: ${{ secrets.EXPO_PUBLIC_ADMOB_INTERSTITIAL }}
+          EXPO_PUBLIC_GUARDIAN_API_KEY: ${{ secrets.EXPO_PUBLIC_GUARDIAN_API_KEY }}
+          EXPO_PUBLIC_FOOTBALL_API_KEY: ${{ secrets.EXPO_PUBLIC_FOOTBALL_API_KEY }}
+          EXPO_PUBLIC_GEMINI_API_KEY: ${{ secrets.EXPO_PUBLIC_GEMINI_API_KEY }}
+          EXPO_PUBLIC_APP_ID: ${{ secrets.EXPO_PUBLIC_APP_ID }}
+          EXPO_PUBLIC_EXTRA_SECRET: ${{ secrets.EXPO_PUBLIC_EXTRA_SECRET }}
+        run: |
+          cat > .env << ENVEOF
+          EXPO_PUBLIC_SUPABASE_URL=$EXPO_PUBLIC_SUPABASE_URL
+          EXPO_PUBLIC_SUPABASE_ANON_KEY=$EXPO_PUBLIC_SUPABASE_ANON_KEY
+          EXPO_PUBLIC_ADMOB_APP_ID=$EXPO_PUBLIC_ADMOB_APP_ID
+          EXPO_PUBLIC_ADMOB_BANNER=$EXPO_PUBLIC_ADMOB_BANNER
+          EXPO_PUBLIC_ADMOB_REWARDED=$EXPO_PUBLIC_ADMOB_REWARDED
+          EXPO_PUBLIC_ADMOB_INTERSTITIAL=$EXPO_PUBLIC_ADMOB_INTERSTITIAL
+          EXPO_PUBLIC_GUARDIAN_API_KEY=$EXPO_PUBLIC_GUARDIAN_API_KEY
+          EXPO_PUBLIC_FOOTBALL_API_KEY=$EXPO_PUBLIC_FOOTBALL_API_KEY
+          EXPO_PUBLIC_GEMINI_API_KEY=$EXPO_PUBLIC_GEMINI_API_KEY
+          EXPO_PUBLIC_APP_ID=$EXPO_PUBLIC_APP_ID
+          EXPO_PUBLIC_EXTRA_SECRET=$EXPO_PUBLIC_EXTRA_SECRET
+          ENVEOF
+
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install dependencies
+        run: |
+          npm install --legacy-peer-deps
+          npm install query-string --legacy-peer-deps
+          npx expo install --fix || true
+
+      - name: Ensure metro config
+        run: |
+          if [ ! -f metro.config.js ]; then
+            echo 'const { getDefaultConfig } = require("expo/metro-config"); module.exports = getDefaultConfig(__dirname);' > metro.config.js
+          fi
+
+      - name: Prebuild Android
+        run: npx expo prebuild --platform android --clean
+
+      - name: Download boom keystore
+        uses: dawidd6/action-download-artifact@v2
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          workflow: generate-keystore.yml
+          name: boom-keystore
+          path: ./keystore-artifact
+
+      - name: Use boom keystore for release
+        run: |
+          cp keystore-artifact/boom.keystore android/app/debug.keystore
+          python3 - << 'PY'
+          import pathlib
+          p = pathlib.Path("android/app/build.gradle")
+          t = p.read_text()
+          t = t.replace("storePassword 'android'", "storePassword 'boomapp2026'")
+          t = t.replace('storePassword "android"', "storePassword 'boomapp2026'")
+          t = t.replace("keyAlias 'androiddebugkey'", "keyAlias 'boom'")
+          t = t.replace('keyAlias "androiddebugkey"', "keyAlias 'boom'")
+          t = t.replace("keyPassword 'android'", "keyPassword 'boomapp2026'")
+          t = t.replace('keyPassword "android"', "keyPassword 'boomapp2026'")
+          p.write_text(t)
+          print("boom signing patched")
+          PY
+
+      - name: Build release APK (JS auto-bundled)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Build release AAB
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: boom-apk
+          path: |
+            android/app/build/outputs/apk/release/*.apk
+            android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: boom-aab
+          path: android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error

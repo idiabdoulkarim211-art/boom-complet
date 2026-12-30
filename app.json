@@ -1,0 +1,64 @@
+{
+  "expo": {
+    "name": "BOOM",
+    "slug": "boom",
+    "version": "3.2.0",
+    "orientation": "portrait",
+    "scheme": "boom",
+    "userInterfaceStyle": "dark",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0a0a0a"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.boom.app",
+      "infoPlist": {
+        "GADApplicationIdentifier": "ca-app-pub-7069167519163276~4228360207"
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#000000"
+      },
+      "package": "com.boom.app",
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO",
+        "INTERNET",
+        "ACCESS_NETWORK_STATE"
+      ],
+      "versionCode": 34
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-7069167519163276~4228360207",
+          "iosAppId": "ca-app-pub-7069167519163276~4228360207"
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "BOOM utilise la caméra pour filmer.",
+          "microphonePermission": "BOOM utilise le micro pour les vidéos.",
+          "recordAudioAndroid": true
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "BOOM accède à tes photos pour publier."
+        }
+      ]
+    ],
+    "extra": {
+      "hasApis": true
+    }
+  }
+}
