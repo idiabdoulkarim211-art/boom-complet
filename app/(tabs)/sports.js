@@ -143,6 +143,7 @@ export default function Sports() {
         </ScrollView>
       )}
     </View>
+</SafeAreaView>
   );
 }
 
