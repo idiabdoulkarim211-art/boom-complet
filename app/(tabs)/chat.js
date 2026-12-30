@@ -74,7 +74,7 @@ export default function ChatList() {
           data={filtered}
           keyExtractor={(i) => String(i.id)}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={colors.primary} />}
-          contentContainerStyle={{ padding: 14, flexGrow: 1 }}
+          contentContainerStyle={{ padding: 16, flexGrow: 1 }}
           ListEmptyComponent={
             <View style={styles.empty}>
               <Text style={styles.emptyT}>{error || "Aucune discussion"}</Text>
@@ -100,16 +100,16 @@ export default function ChatList() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
-  head: { flexDirection: "row", alignItems: "center", paddingHorizontal: 14 },
+  head: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 10 },
   title: { flex: 1, color: colors.text, fontWeight: "900", fontSize: 20 },
-  logo: { width: 28, height: 28 },
-  search: { margin: 12, backgroundColor: colors.card, borderRadius: 12, padding: 12, color: colors.text },
+  logo: { width: 34, height: 34 },
+  search: { marginHorizontal: 16, marginTop: 8, marginBottom: 12, backgroundColor: colors.card, borderRadius: 16, padding: 14, color: colors.text, fontSize: 15 },
   empty: { alignItems: "center", marginTop: 60, padding: 24 },
-  emptyT: { color: colors.text, fontWeight: "700" },
+  emptyT: { color: colors.text, fontWeight: "700", fontSize: 18 },
   hint: { color: colors.muted, marginTop: 8, textAlign: "center" },
-  row: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12 },
+  row: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, marginBottom: 10, backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.card2 },
   av: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.card2, alignItems: "center", justifyContent: "center" },
   letter: { fontSize: 18 },
-  name: { color: colors.text, fontWeight: "600" },
-  meta: { color: colors.muted, fontSize: 12 },
+  name: { color: colors.text, fontWeight: "700", fontSize: 16 },
+  meta: { color: colors.muted, fontSize: 13 },
 });
