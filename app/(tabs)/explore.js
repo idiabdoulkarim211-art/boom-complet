@@ -11,7 +11,7 @@ import { colors } from "../../src/theme/colors";
 
 export default function Explore() {
   const { width } = useWindowDimensions();
-  const size = (width - 4) / 3;
+  const size = (width - 36) / 3;
   const [items, setItems] = useState([]);
   const [q, setQ] = useState("");
   const [loading, setLoading] = useState(true);
@@ -61,10 +61,10 @@ export default function Explore() {
             </View>
           }
           renderItem={({ item }) => (
-            <TouchableOpacity style={{ width: size, height: size * 1.3, margin: 0.5 }}>
+            <TouchableOpacity style={{ width: size, height: size * 1.3, margin: 3 }}>
               <Image
                 source={{ uri: item.media_url || item.image_url }}
-                style={{ width: "100%", height: "100%", backgroundColor: colors.card }}
+                style={{ width: "100%", height: "100%", backgroundColor: colors.card, borderRadius: 12 }}
                 contentFit="cover"
               />
             </TouchableOpacity>
@@ -77,10 +77,10 @@ export default function Explore() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
-  head: { flexDirection: "row", alignItems: "center", paddingHorizontal: 14, justifyContent: "space-between" },
+  head: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 10, justifyContent: "space-between" },
   title: { color: colors.text, fontWeight: "900", fontSize: 20, flex: 1 },
-  logo: { width: 28, height: 28 },
-  search: { margin: 12, backgroundColor: colors.card, borderRadius: 12, padding: 12, color: colors.text },
+  logo: { width: 34, height: 34 },
+  search: { marginHorizontal: 16, marginTop: 8, marginBottom: 12, backgroundColor: colors.card, borderRadius: 16, padding: 14, color: colors.text, fontSize: 15 },
   empty: { alignItems: "center", marginTop: 60, padding: 24 },
-  emptyT: { color: colors.muted, textAlign: "center" },
+  emptyT: { color: colors.muted, textAlign: "center", fontSize: 16 },
 });
