@@ -196,7 +196,7 @@ export default function Profile() {
           <View style={styles.grid}>
             {grid.map((g) => (
               <TouchableOpacity key={g.id} onPress={() => Alert.alert("BOOM", "Détail post : bientôt")}>
-                <Image source={{ uri: g.uri }} style={{ width: cell, height: cell, backgroundColor: "#111" }} contentFit="cover" />
+                <Image source={{ uri: g.uri }} style={{ width: cell, height: cell, backgroundColor: "#111", borderRadius: 10 }} contentFit="cover" />
               </TouchableOpacity>
             ))}
           </View>
@@ -216,27 +216,27 @@ export default function Profile() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#0a0a0a" },
-  cover: { width: "100%", height: 140, backgroundColor: "#1a1a1a" },
+  cover: { width: "100%", height: 160, backgroundColor: "#1a1a1a" },
   avatarWrap: { alignItems: "center", marginTop: -40 },
-  avatar: { width: 88, height: 88, borderRadius: 44, borderWidth: 3, borderColor: "#0a0a0a", backgroundColor: "#222" },
+  avatar: { width: 96, height: 96, borderRadius: 48, borderWidth: 3, borderColor: "#0a0a0a", backgroundColor: "#222" },
   plus: { position: "absolute", right: "38%", bottom: 0, backgroundColor: "#ff6a00", width: 24, height: 24, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   info: { paddingHorizontal: 16, marginTop: 8 },
-  name: { color: "#fff", fontWeight: "900", fontSize: 20, textAlign: "center" },
+  name: { color: "#fff", fontWeight: "900", fontSize: 22, textAlign: "center" },
   user: { color: "#888", textAlign: "center", marginTop: 2 },
-  bio: { color: "#ccc", textAlign: "center", marginTop: 8 },
+  bio: { color: "#ccc", textAlign: "center", marginTop: 8, fontSize: 14, lineHeight: 20 },
   stats: { flexDirection: "row", justifyContent: "center", gap: 28, marginTop: 14 },
   stat: { alignItems: "center" },
-  sn: { color: "#fff", fontWeight: "800", fontSize: 16 },
-  sl: { color: "#888", fontSize: 12 },
+  sn: { color: "#fff", fontWeight: "800", fontSize: 18 },
+  sl: { color: "#888", fontSize: 13 },
   actions: { flexDirection: "row", justifyContent: "center", gap: 8, marginTop: 14 },
-  edit: { backgroundColor: "#ff6a00", borderRadius: 10, paddingHorizontal: 20, paddingVertical: 10 },
+  edit: { backgroundColor: "#ff6a00", borderRadius: 14, paddingHorizontal: 22, paddingVertical: 12 },
   editT: { color: "#fff", fontWeight: "800" },
-  iconBtn: { backgroundColor: "#262626", borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10 },
+  iconBtn: { backgroundColor: "#262626", borderRadius: 14, paddingHorizontal: 16, paddingVertical: 12 },
   chip: { backgroundColor: "#141414", borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6, marginRight: 8, borderWidth: 1, borderColor: "#2a2a2a" },
   chipT: { color: "#fff", fontSize: 12, fontWeight: "600" },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 2, marginTop: 16 },
   empty: { color: "#888", textAlign: "center", marginTop: 30, marginBottom: 10 },
-  reward: { marginHorizontal: 16, marginTop: 16, backgroundColor: "#262626", borderRadius: 12, padding: 14, alignItems: "center" },
-  logout: { marginHorizontal: 16, marginTop: 10, marginBottom: 16, backgroundColor: "#ff6a00", borderRadius: 12, padding: 14, alignItems: "center" },
+  reward: { marginHorizontal: 16, marginTop: 16, backgroundColor: "#262626", borderRadius: 16, padding: 16, alignItems: "center" },
+  logout: { marginHorizontal: 16, marginTop: 10, marginBottom: 28, backgroundColor: "#ff6a00", borderRadius: 16, padding: 16, alignItems: "center" },
   btnT: { color: "#fff", fontWeight: "800" },
 });
