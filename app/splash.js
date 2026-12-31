@@ -56,7 +56,7 @@ export default function Splash() {
     try {
       if (cancelled.current) return;
       if (hasSession) {
-        router.replace("/(tabs)");
+        router.replace("/(tabs)/index");
       } else {
         // route login = index
         router.replace("/");
