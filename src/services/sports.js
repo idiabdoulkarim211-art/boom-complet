@@ -1,5 +1,5 @@
 import { API, boomHeaders } from "../config/api";
-import { fetchMatches, fetchStandings, hasFootballKey } from "./football";
+import { fetchMatches, fetchStandings, fetchTeamNext, hasFootballKey } from "./football";
 
 function niameyDateOffset(offsetDays = 0) {
   try {
@@ -35,6 +35,7 @@ export async function fetchDay(day) {
     let offset = 0;
     if (day === "yesterday") offset = -1;
     if (day === "tomorrow") offset = 1;
+    if (typeof day === "number" && isFinite(day)) offset = Math.max(-90, Math.min(180, Math.trunc(day)));
     const date = niameyDateOffset(offset);
     const items = await fetchMatches({ date });
     return { items: items || [], error: null };
@@ -100,3 +101,5 @@ export async function getStandings(code) {
 }
 
 export { hasFootballKey };
+
+export { fetchTeamNext };

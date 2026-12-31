@@ -98,7 +98,7 @@ export default function Admin() {
   useEffect(() => { load(); }, [load]);
 
   const back = () => {
-    try { router.back(); } catch (_) { router.replace("/(tabs)"); }
+    try { router.back(); } catch (_) { router.replace("/(tabs)/index"); }
   };
 
   if (allowed === null) {

@@ -110,7 +110,7 @@ export default function CameraReal() {
         // local-only publish flag
         await AsyncStorage.setItem("boom-last-post", JSON.stringify({ media, caption, at: Date.now() }));
         Alert.alert("BOOM", "Poste enregistre localement (connecte-toi Supabase pour le cloud)");
-        router.replace("/(tabs)");
+        router.replace("/(tabs)/index");
         return;
       }
       const first = media[0];
@@ -121,7 +121,7 @@ export default function CameraReal() {
         // if storage bucket missing, still keep local
         await AsyncStorage.setItem("boom-last-post", JSON.stringify({ media, caption, at: Date.now() }));
         Alert.alert("BOOM", "Upload Storage echoue — cree le bucket public \"media\" dans Supabase. Post local OK.");
-        router.replace("/(tabs)");
+        router.replace("/(tabs)/index");
         return;
       }
       await createPost({
@@ -131,7 +131,7 @@ export default function CameraReal() {
         caption,
       });
       Alert.alert("BOOM", "Publie !");
-      router.replace("/(tabs)");
+      router.replace("/(tabs)/index");
     } catch (e) {
       Alert.alert("BOOM", e?.message || "Publication impossible");
     } finally {

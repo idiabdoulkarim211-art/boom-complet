@@ -126,7 +126,7 @@ export default function Offline() {
             <Text style={{ fontSize: 36, marginBottom: 8 }}>↓</Text>
             <Text style={styles.emptyT}>Aucune vidéo téléchargée</Text>
             <Text style={styles.s}>Quand tu téléchargeras une vidéo en Wi-Fi, tu pourras la regarder ici sans connexion.</Text>
-            <TouchableOpacity style={styles.btn} onPress={() => { try { router.push("/(tabs)"); } catch (_) {} }}>
+            <TouchableOpacity style={styles.btn} onPress={() => { try { router.push("/(tabs)/index"); } catch (_) {} }}>
               <Text style={styles.btnT}>Découvrir des vidéos</Text>
             </TouchableOpacity>
           </View>

@@ -89,7 +89,7 @@ export async function fetchMatches({ date = null, league = null, season = null }
       time: status === "LIVE"
         ? (f.status?.elapsed != null ? `${f.status.elapsed}'` : "LIVE")
         : formatNiamey(f.date),
-      logoH: teams.home?.logo || "",
+      homeId: teams.home?.id ?? null, awayId: teams.away?.id ?? null, logoH: teams.home?.logo || "",
       logoA: teams.away?.logo || "",
       logo: leagueInfo.logo || "",
     };
@@ -137,4 +137,41 @@ export async function fetchScorers(leagueId) {
 
 export function hasFootballKey() {
   return !!API.football;
+}
+
+export async function fetchTeamNext(teamId) {
+  if (!teamId) {
+    const err = new Error("Aucune équipe");
+    err.code = "NO_TEAM";
+    throw err;
+  }
+  const now = new Date(Date.now() + 3600000);
+  const from = now.toISOString().slice(0, 10);
+  const to = new Date(now.getTime() + 180 * 86400000).toISOString().slice(0, 10);
+  const data = await fd(`/fixtures?team=${teamId}&from=${from}&to=${to}`);
+  const list = data?.response || [];
+  return list.map((m) => {
+    const f = m.fixture || {};
+    const teams = m.teams || {};
+    const goals = m.goals || {};
+    const leagueInfo = m.league || {};
+    const status = mapStatus(f.status?.short || "");
+    return {
+      id: String(f.id || ""),
+      league: leagueInfo.name || "",
+      country: leagueInfo.country || "",
+      home: teams.home?.name || "",
+      away: teams.away?.name || "",
+      homeId: teams.home?.id ?? null,
+      awayId: teams.away?.id ?? null,
+      hs: goals.home,
+      as: goals.away,
+      status,
+      time: status === "LIVE" ? (f.status?.elapsed != null ? `${f.status.elapsed}'` : "LIVE") : formatNiamey(f.date),
+      logoH: teams.home?.logo || "",
+      logoA: teams.away?.logo || "",
+      logo: leagueInfo.logo || "",
+      date: f.date || "",
+    };
+  });
 }
