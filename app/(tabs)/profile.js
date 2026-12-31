@@ -28,6 +28,7 @@ export default function Profile() {
   const [loading, setLoading] = useState(true);
   const [rewardLoading, setRewardLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [audience, setAudience] = useState("Public");
 
   const load = useCallback(async () => {
     try {
@@ -188,7 +189,12 @@ export default function Profile() {
           </ScrollView>
         </View>
 
-        {loading ? (
+        <View style={styles.audRow}>
+{["Public","Privé","Avec mes amis","Moi uniquement"].map((a)=>(
+<TouchableOpacity key={a} style={[styles.audBtn, audience===a && styles.audBtnOn]} onPress={()=>setAudience(a)}><Text style={[styles.audTxt, audience===a && styles.audTxtOn]}>{a}</Text></TouchableOpacity>
+))}
+</View>
+{loading ? (
           <ActivityIndicator color="#ff6a00" style={{ marginTop: 20 }} />
         ) : grid.length === 0 ? (
           <Text style={styles.empty}>Aucune publication pour le moment</Text>
@@ -215,6 +221,7 @@ export default function Profile() {
 }
 
 const styles = StyleSheet.create({
+audRow:{flexDirection:"row",flexWrap:"wrap",gap:8,paddingHorizontal:16,marginTop:14,marginBottom:4},audBtn:{borderWidth:1,borderColor:"#333",backgroundColor:"#141414",paddingVertical:7,paddingHorizontal:12,borderRadius:999},audBtnOn:{borderColor:"#ff6a00",backgroundColor:"#ff6a00"},audTxt:{color:"#ccc",fontSize:12,fontWeight:"700"},audTxtOn:{color:"#fff"},
   root: { flex: 1, backgroundColor: "#0a0a0a" },
   cover: { width: "100%", height: 160, backgroundColor: "#1a1a1a" },
   avatarWrap: { alignItems: "center", marginTop: -40 },
