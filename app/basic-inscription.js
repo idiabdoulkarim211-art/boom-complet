@@ -27,7 +27,7 @@ export default function BasicInscription() {
       } else {
         await signInPhone({ fullPhone: phone, password });
       }
-      router.replace("/(tabs)");
+      router.replace("/basic-home");
     } catch (e) {
       setError(e?.message || "Erreur. Réessaie doucement.");
     } finally { setLoading(false); }

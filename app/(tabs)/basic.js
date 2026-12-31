@@ -1,1 +1,2 @@
-export { default } from "../basic-inscription";
+import BasicHub from "../basic-hub";
+export default BasicHub;
