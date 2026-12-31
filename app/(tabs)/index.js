@@ -192,3 +192,4 @@ const styles = StyleSheet.create({
   actIcon: { fontSize: 28, color: "#fff" },
   actN: { color: "#fff", fontSize: 13, marginTop: 3 },
 });
+export function ErrorBoundary({error}){return(<View style={{flex:1,backgroundColor:"white",padding:40,justifyContent:"center"}}><Text style={{color:"red",fontSize:16}}>{String(error)}</Text></View>)}
