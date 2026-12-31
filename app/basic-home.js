@@ -1,8 +1,10 @@
 import { useEffect, useState, useCallback } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator, Image } from "react-native";
 import { fetchFeed } from "../src/services/posts";
+import { useRouter } from "expo-router";
 
 export default function BasicHome() {
+  const router = useRouter();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -55,6 +57,7 @@ export default function BasicHome() {
           </View>
         </View>
         {!!caption && <Text style={s.caption}>{caption}</Text>}
+        <TouchableOpacity style={s.commentBtn} onPress={() => router.push({ pathname: "/basic-comments", params: { postId: String(id) } })}><Text style={s.commentText}>Commentaires</Text></TouchableOpacity>
         {!!media && !isVideo && !open && (
           <TouchableOpacity style={s.photoBtn} onPress={() => togglePhoto(id)}>
             <Text style={s.photoBtnText}>Toucher pour voir la photo</Text>
@@ -112,6 +115,8 @@ const s = StyleSheet.create({
   photo: { width: "100%", height: 280, borderRadius: 12, marginTop: 8, backgroundColor: "#eee" },
   closePhoto: { fontSize: 18, color: "#FF7A00", fontWeight: "bold", marginTop: 10, textAlign: "center" },
   videoNote: { fontSize: 18, color: "#666", marginTop: 8 },
+  commentBtn: { borderWidth: 2, borderColor: "#ddd", borderRadius: 12, paddingVertical: 14, alignItems: "center", marginTop: 4, marginBottom: 10 },
+  commentText: { fontSize: 20, fontWeight: "bold", color: "#111" },
   moreBtn: { borderWidth: 2, borderColor: "#FF7A00", borderRadius: 12, paddingVertical: 16, alignItems: "center", marginTop: 6, marginBottom: 20 },
   moreText: { fontSize: 20, fontWeight: "bold", color: "#FF7A00" }
 });
