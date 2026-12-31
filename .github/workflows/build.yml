@@ -80,10 +80,7 @@ jobs:
           t = t.replace('keyPassword "android"', "keyPassword 'boomapp2026'")
           t = t.replace("buildTypes {", "splits { abi { enable true; reset(); include 'arm64-v8a'; universalApk false } }\n    buildTypes {", 1)
           p.write_text(t)
-          t = t.replace("minifyEnabled false", "minifyEnabled true")
-        t = t.replace("shrinkResources false", "shrinkResources true")
-        print("minify:", "minifyEnabled true" in t, "shrink:", "shrinkResources true" in t)
-        print("boom signing patched")
+          print("boom signing patched")
           PY
 
       - name: Build release APK (JS auto-bundled)
