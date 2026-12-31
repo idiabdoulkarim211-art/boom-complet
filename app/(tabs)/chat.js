@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   head: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 10 },
   title: { flex: 1, color: colors.text, fontWeight: "900", fontSize: 20 },
-  logo: { width: 34, height: 34 },
+  logo: { width: 44, height: 44, shadowColor: "#ff6a00", shadowOpacity: 0.85, shadowRadius: 14, shadowOffset: { width: 0, height: 0 }, elevation: 10 },
   search: { marginHorizontal: 16, marginTop: 8, marginBottom: 12, backgroundColor: colors.card, borderRadius: 16, padding: 14, color: colors.text, fontSize: 15 },
   empty: { alignItems: "center", marginTop: 60, padding: 24 },
   emptyT: { color: colors.text, fontWeight: "700", fontSize: 18 },
