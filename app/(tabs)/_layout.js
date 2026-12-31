@@ -78,6 +78,14 @@ export default function TabsLayout() {
       {/* Onglets cachés mais routes valides */}
       <Tabs.Screen name="chat" options={{ href: null }} />
       <Tabs.Screen name="ai" options={{ href: null }} />
+          <Tabs.Screen
+        name="basic"
+        options={{
+          title: "Basic",
+          tabBarAccessibilityLabel: "Basic",
+          tabBarIcon: ({ focused }) => <TabIcon emoji="B" focused={focused} />,
+        }}
+      />
     </Tabs>
   );
 }
