@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   head: { flexDirection: "row", alignItems: "center", paddingHorizontal: 14, gap: 10 },
   back: { color: colors.text, fontSize: 26 },
-  logo: { width: 28, height: 28 },
+  logo: { width: 36, height: 36, shadowColor: "#ff6a00", shadowOpacity: 0.85, shadowRadius: 12, shadowOffset: { width: 0, height: 0 }, elevation: 8 },
   title: { color: colors.text, fontWeight: "900", fontSize: 18 },
   sub: { color: colors.muted, fontSize: 12 },
   row: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },

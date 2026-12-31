@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "center", paddingHorizontal: 14, gap: 8 },
   back: { color: colors.text, fontSize: 26, width: 32 },
   title: { flex: 1, textAlign: "center", color: colors.text, fontWeight: "900", fontSize: 17 },
-  logo: { width: 28, height: 28 },
+  logo: { width: 36, height: 36, shadowColor: "#ff6a00", shadowOpacity: 0.85, shadowRadius: 12, shadowOffset: { width: 0, height: 0 }, elevation: 8 },
   avWrap: { alignItems: "center", marginVertical: 16 },
   av: { width: 96, height: 96, borderRadius: 48, backgroundColor: colors.card2 },
   change: { color: colors.primary, fontWeight: "700", marginTop: 8 },

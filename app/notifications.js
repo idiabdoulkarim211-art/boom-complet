@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 12, gap: 8 },
   back: { color: colors.text, fontSize: 26, width: 32 },
   title: { flex: 1, textAlign: "center", color: colors.text, fontWeight: "900", fontSize: 20 },
-  logo: { width: 28, height: 28 },
+  logo: { width: 36, height: 36, shadowColor: "#ff6a00", shadowOpacity: 0.85, shadowRadius: 12, shadowOffset: { width: 0, height: 0 }, elevation: 8 },
   empty: { alignItems: "center", marginTop: 60, padding: 24 },
   emptyT: { color: colors.text, fontWeight: "700", fontSize: 18 },
   hint: { color: colors.muted, marginTop: 8, textAlign: "center" },

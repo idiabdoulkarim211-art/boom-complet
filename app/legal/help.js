@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "center", paddingHorizontal: 14, gap: 8 },
   back: { color: colors.text, fontSize: 26, width: 32 },
   title: { flex: 1, textAlign: "center", color: colors.text, fontWeight: "900", fontSize: 17 },
-  logo: { width: 28, height: 28 },
+  logo: { width: 36, height: 36, shadowColor: "#ff6a00", shadowOpacity: 0.85, shadowRadius: 12, shadowOffset: { width: 0, height: 0 }, elevation: 8 },
   section: { color: colors.text, fontWeight: "800", marginTop: 16, marginBottom: 8 },
   faq: { backgroundColor: colors.card, borderRadius: 12, padding: 12, marginBottom: 8, borderWidth: 1, borderColor: colors.border },
   faqQ: { color: colors.text, fontWeight: "700" },
