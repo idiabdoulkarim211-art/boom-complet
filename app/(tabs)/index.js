@@ -6,7 +6,9 @@ import {
 import { Image } from "expo-image";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
-import { Video, ResizeMode } from "expo-av";
+let Video;
+try { Video = require("expo-av").Video; } catch (e) { Video = () => null; }
+if (Video && !Video.RESIZE_MODE_COVER) Video.RESIZE_MODE_COVER = "cover";
 import { fetchFeed } from "../../src/services/posts";
 import { toggleLike } from "../../src/services/auth";
 import { recordView } from "../../src/services/wallet";

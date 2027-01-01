@@ -49,3 +49,5 @@ try{await initNotifications();}catch(_){}
     </GestureHandlerRootView>
   );
 }
+
+export { default as ErrorBoundary } from "../src/components/ErrorBoundary";
