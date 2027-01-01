@@ -6,12 +6,6 @@ import {
 import { Image } from "expo-image";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
-let Video;
-try { Video = require("expo-av").Video; } catch (e) { Video = () => null; }
-if (Video && !Video.RESIZE_MODE_COVER) Video.RESIZE_MODE_COVER = "cover";
-import { fetchFeed } from "../../src/services/posts";
-import { toggleLike } from "../../src/services/auth";
-import { recordView } from "../../src/services/wallet";
 import { colors } from "../../src/theme/colors";
 
 const { height: H, width: W } = Dimensions.get("window");
@@ -26,12 +20,27 @@ export default function HomeFeed() {
   const viewed = useRef(new Set());
   const watchTimer = useRef(null);
   const pendingView = useRef(null);
+  const VideoRef = useRef(null);
+  const [videoOk, setVideoOk] = useState(false);
+
+  useEffect(() => {
+    try {
+      const av = require("expo-av");
+      if (av?.Video) {
+        VideoRef.current = av.Video;
+        setVideoOk(true);
+      }
+    } catch (_) {
+      setVideoOk(false);
+    }
+  }, []);
 
   const load = useCallback(async () => {
     setError("");
     try {
+      const { fetchFeed } = require("../../src/services/posts");
       const res = await fetchFeed(20, 0);
-      if (res && res.items) {
+      if (res && Array.isArray(res.items)) {
         setItems(res.items);
         if (res.error) setError(res.error);
       } else if (Array.isArray(res)) {
@@ -48,9 +57,16 @@ export default function HomeFeed() {
     }
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
-  // Vue comptée seulement après 3 secondes de regard continu
+  useEffect(() => {
+    return () => {
+      if (watchTimer.current) clearTimeout(watchTimer.current);
+    };
+  }, []);
+
   const onViewable = useRef(({ viewableItems }) => {
     if (watchTimer.current) {
       clearTimeout(watchTimer.current);
@@ -70,18 +86,18 @@ export default function HomeFeed() {
       const k = String(it.id);
       if (viewed.current.has(k)) return;
       viewed.current.add(k);
-      recordView(it.id, it.user_id).catch(() => {});
+      try {
+        const { recordView } = require("../../src/services/wallet");
+        recordView(it.id, it.user_id).catch(() => {});
+      } catch (_) {}
     }, 3000);
   }).current;
 
-  useEffect(() => {
-    return () => {
-      if (watchTimer.current) clearTimeout(watchTimer.current);
-    };
-  }, []);
-
   const onLike = async (postId) => {
-    try { await toggleLike(postId); } catch (_) {}
+    try {
+      const { toggleLike } = require("../../src/services/auth");
+      await toggleLike(postId);
+    } catch (_) {}
   };
 
   if (loading) {
@@ -98,27 +114,35 @@ export default function HomeFeed() {
         <View style={styles.topBar}>
           <Text style={styles.brand}>BOOM</Text>
           <View style={{ flexDirection: "row", gap: 14, alignItems: "center" }}>
-          <TouchableOpacity onPress={() => router.push("/live")}><Text style={styles.live}>LIVE</Text></TouchableOpacity>
-          <TouchableOpacity onPress={() => { try { router.push("/settings"); } catch (_) {} }} hitSlop={10}>
-            <Text style={{ fontSize: 18 }}>⚙️</Text>
-          </TouchableOpacity>
-        </View>
+            <TouchableOpacity onPress={() => { try { router.push("/live"); } catch (_) {} }}>
+              <Text style={styles.live}>LIVE</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => { try { router.push("/settings"); } catch (_) {} }} hitSlop={10}>
+              <Text style={{ fontSize: 18 }}>⚙️</Text>
+            </TouchableOpacity>
+          </View>
         </View>
         <View style={styles.empty}>
           <Text style={styles.emptyT}>{error || "Aucune vidéo pour le moment"}</Text>
           <Text style={styles.hint}>Publie la première depuis Créer</Text>
-          <TouchableOpacity style={styles.retry} onPress={load}><Text style={styles.retryT}>Réessayer</Text></TouchableOpacity>
+          <TouchableOpacity style={styles.retry} onPress={() => { setLoading(true); load(); }}>
+            <Text style={styles.retryT}>Réessayer</Text>
+          </TouchableOpacity>
         </View>
       </View>
     );
   }
+
+  const VideoComp = videoOk ? VideoRef.current : null;
 
   return (
     <View style={styles.root}>
       <View style={[styles.topBar, { top: insets.top + 4 }]}>
         <Text style={styles.brand}>BOOM</Text>
         <View style={{ flexDirection: "row", gap: 14, alignItems: "center" }}>
-          <TouchableOpacity onPress={() => router.push("/live")}><Text style={styles.live}>LIVE</Text></TouchableOpacity>
+          <TouchableOpacity onPress={() => { try { router.push("/live"); } catch (_) {} }}>
+            <Text style={styles.live}>LIVE</Text>
+          </TouchableOpacity>
           <TouchableOpacity onPress={() => { try { router.push("/settings"); } catch (_) {} }} hitSlop={10}>
             <Text style={{ fontSize: 18 }}>⚙️</Text>
           </TouchableOpacity>
@@ -133,18 +157,24 @@ export default function HomeFeed() {
         decelerationRate="fast"
         onViewableItemsChanged={onViewable}
         viewabilityConfig={{ itemVisiblePercentThreshold: 80 }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={colors.primary} />}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => { setRefreshing(true); load(); }}
+            tintColor={colors.primary}
+          />
+        }
         renderItem={({ item, index }) => {
           const p = item.profiles || {};
           const uri = item.media_url || item.image_url;
           const isVideo = item.media_type === "video";
           return (
             <View style={{ width: W, height: H, backgroundColor: "#000" }}>
-              {isVideo && uri ? (
-                <Video
+              {isVideo && uri && VideoComp ? (
+                <VideoComp
                   source={{ uri }}
                   style={StyleSheet.absoluteFill}
-                  resizeMode={ResizeMode.COVER}
+                  resizeMode="cover"
                   shouldPlay={index === active}
                   isLooping
                   isMuted={false}
@@ -163,7 +193,10 @@ export default function HomeFeed() {
                   <Text style={styles.actIcon}>♡</Text>
                   <Text style={styles.actN}>{item.likes_count || 0}</Text>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => router.push(`/social/comments?postId=${item.id}`)} style={styles.act}>
+                <TouchableOpacity
+                  onPress={() => { try { router.push(`/social/comments?postId=${item.id}`); } catch (_) {} }}
+                  style={styles.act}
+                >
                   <Text style={styles.actIcon}>💬</Text>
                   <Text style={styles.actN}>{item.comments_count || 0}</Text>
                 </TouchableOpacity>
@@ -178,20 +211,27 @@ export default function HomeFeed() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
-  topBar: { position: "absolute", left: 16, right: 16, zIndex: 10, flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  brand: { color: "#fff", fontWeight: "900", fontSize: 24, textShadowColor: "#000", textShadowRadius: 4 },
+  topBar: {
+    position: "absolute",
+    left: 16,
+    right: 16,
+    zIndex: 10,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  brand: { color: "#fff", fontWeight: "900", fontSize: 20, textShadowColor: "#000", textShadowRadius: 4 },
   live: { color: colors.live, fontWeight: "800" },
   empty: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
-  emptyT: { color: colors.text, fontWeight: "700", textAlign: "center", fontSize: 18 },
+  emptyT: { color: colors.text, fontWeight: "700", textAlign: "center" },
   hint: { color: colors.muted, marginTop: 8 },
-  retry: { marginTop: 16, backgroundColor: colors.primary, borderRadius: 16, paddingHorizontal: 22, paddingVertical: 14 },
+  retry: { marginTop: 16, backgroundColor: colors.primary, borderRadius: 12, paddingHorizontal: 20, paddingVertical: 12 },
   retryT: { color: "#fff", fontWeight: "800" },
-  meta: { position: "absolute", left: 16, right: 88 },
-  user: { color: "#fff", fontWeight: "800", fontSize: 16, textShadowColor: "#000", textShadowRadius: 4 },
-  caption: { color: "#fff", marginTop: 4, fontSize: 14, lineHeight: 19, textShadowColor: "#000", textShadowRadius: 4 },
-  actions: { position: "absolute", right: 16, alignItems: "center", gap: 20 },
+  meta: { position: "absolute", left: 14, right: 80 },
+  user: { color: "#fff", fontWeight: "800", fontSize: 15, textShadowColor: "#000", textShadowRadius: 4 },
+  caption: { color: "#fff", marginTop: 4, textShadowColor: "#000", textShadowRadius: 4 },
+  actions: { position: "absolute", right: 12, alignItems: "center", gap: 16 },
   act: { alignItems: "center" },
   actIcon: { fontSize: 28, color: "#fff" },
-  actN: { color: "#fff", fontSize: 13, marginTop: 3 },
+  actN: { color: "#fff", fontSize: 12, marginTop: 2 },
 });
-export function ErrorBoundary({error}){return(<View style={{flex:1,backgroundColor:"white",padding:40,justifyContent:"center"}}><Text style={{color:"red",fontSize:16}}>{String(error)}</Text></View>)}

@@ -1,20 +1,16 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet,
-  useWindowDimensions, Alert, ActivityIndicator, RefreshControl,
+  useWindowDimensions, ActivityIndicator, RefreshControl, Alert,
 } from "react-native";
 import { Image } from "expo-image";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { signOut } from "../../src/services/auth";
 import { router } from "expo-router";
-import { showRewarded } from "../../src/services/admob";
-import AdBanner from "../../src/components/AdBanner";
-import { supabase } from "../../src/lib/supabase";
 
 export default function Profile() {
   const { width } = useWindowDimensions();
-  const cell = (width - 4) / 3;
+  const cell = Math.floor((width - 6) / 3);
   const [user, setUser] = useState({
     fullName: "Toi",
     username: "boom.user",
@@ -26,71 +22,58 @@ export default function Profile() {
   });
   const [grid, setGrid] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [rewardLoading, setRewardLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [audience, setAudience] = useState("Public");
 
   const load = useCallback(async () => {
     try {
       let uid = null;
+      let profile = null;
       try {
+        const { supabase } = require("../../src/lib/supabase");
         const { data: { user: su } } = await supabase.auth.getUser();
         uid = su?.id || null;
-      } catch (_) {}
-
-      // AsyncStorage secours
-      try {
-        const raw = await AsyncStorage.getItem("boom-user");
-        if (raw) {
-          const u = JSON.parse(raw);
-          setUser((p) => ({
-            ...p,
-            fullName: u.fullName || p.fullName,
-            username: u.username || p.username,
-            avatar_url: u.avatar_url || p.avatar_url,
-          }));
-        }
-      } catch (_) {}
-
-      if (uid) {
-        const { data: prof } = await supabase.from("profiles").select("*").eq("id", uid).maybeSingle();
-        if (prof) {
-          setUser((p) => ({
-            ...p,
-            fullName: prof.full_name || p.fullName,
-            username: prof.username || p.username,
-            bio: prof.bio || "",
-            avatar_url: prof.avatar_url || p.avatar_url,
-          }));
-        }
-        // counts
-        try {
-          const { count: pc } = await supabase.from("posts").select("*", { count: "exact", head: true }).eq("user_id", uid);
-          const { count: fo } = await supabase.from("follows").select("*", { count: "exact", head: true }).eq("following_id", uid);
-          const { count: fi } = await supabase.from("follows").select("*", { count: "exact", head: true }).eq("follower_id", uid);
-          setUser((p) => ({
-            ...p,
-            posts: pc || 0,
-            followers: fo || 0,
-            following: fi || 0,
-          }));
-        } catch (_) {}
-        try {
+        if (uid) {
+          const { data } = await supabase.from("profiles").select("*").eq("id", uid).maybeSingle();
+          profile = data;
+          const { count } = await supabase
+            .from("posts")
+            .select("id", { count: "exact", head: true })
+            .eq("user_id", uid);
           const { data: posts } = await supabase
             .from("posts")
             .select("id, media_url, image_url")
             .eq("user_id", uid)
             .order("created_at", { ascending: false })
             .limit(30);
-          if (posts?.length) {
-            setGrid(posts.map((x) => ({ id: String(x.id), uri: x.media_url || x.image_url })).filter((x) => x.uri));
-          } else {
-            setGrid([]);
-          }
-        } catch (_) {
-          setGrid([]);
+          setGrid(posts || []);
+          setUser((u) => ({
+            ...u,
+            fullName: profile?.full_name || u.fullName,
+            username: profile?.username || u.username,
+            bio: profile?.bio || "",
+            avatar_url: profile?.avatar_url || null,
+            posts: count || (posts || []).length || 0,
+          }));
         }
+      } catch (_) {}
+
+      if (!uid) {
+        try {
+          const raw = await AsyncStorage.getItem("boom-user");
+          if (raw) {
+            const j = JSON.parse(raw);
+            setUser((u) => ({
+              ...u,
+              fullName: j.fullName || j.full_name || u.fullName,
+              username: j.username || u.username,
+              avatar_url: j.avatar_url || null,
+            }));
+          }
+        } catch (_) {}
+        setGrid([]);
       }
+    } catch (_) {
+      /* never crash */
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -99,151 +82,150 @@ export default function Profile() {
 
   useEffect(() => { load(); }, [load]);
 
-  const logout = async () => {
+  const onLogout = async () => {
     try {
+      const { signOut } = require("../../src/services/auth");
       await signOut();
+    } catch (_) {}
+    try {
       await AsyncStorage.multiRemove(["boom-logged", "boom-user"]);
+    } catch (_) {}
+    try {
       router.replace("/");
-    } catch (_) {
-      Alert.alert("BOOM", "Déconnexion impossible. Réessaie.");
-    }
+    } catch (_) {}
   };
 
-  const onReward = async () => {
-    setRewardLoading(true);
-    try {
-      const ok = await showRewarded();
-      Alert.alert("BOOM", ok ? "Pub vue — merci !" : "Pub non disponible pour le moment.");
-    } catch (_) {
-      Alert.alert("BOOM", "Pub non disponible pour le moment.");
-    } finally {
-      setRewardLoading(false);
-    }
-  };
-
-  const go = (path, label) => {
-    try {
-      router.push(path);
-    } catch (_) {
-      Alert.alert("BOOM", (label || "Page") + " : bientôt");
-    }
-  };
-
-  const chips = [
-    ["Enregistrés", "/social/saved"],
-    ["Abonnés", "/social/followers"],
-    ["Amis proches", "/social/close-friends"],
-    ["Créateur", "/creator/wallet"],
-    ["Vérifié", "/profile-edit/verify"],
-    ["Highlights", "/social/highlights"],
-  ];
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.root} edges={["top"]}>
+        <ActivityIndicator color="#ff6a00" style={{ marginTop: 40 }} />
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.root} edges={["top"]}>
-      <ScrollView
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor="#ff6a00" />}
-        contentContainerStyle={{ paddingBottom: 100 }}
-      >
-        <Image
-          source={{ uri: user.avatar_url || "" }}
-          style={styles.cover}
-          contentFit="cover"
-        />
-        <View style={styles.avatarWrap}>
-          <Image
-            source={{ uri: user.avatar_url || "" + encodeURIComponent(user.username) }}
-            style={styles.avatar}
-            contentFit="cover"
-          />
-          <TouchableOpacity style={styles.plus} onPress={() => Alert.alert("BOOM", "Changer la photo : bientôt")}>
-            <Text style={{ color: "#fff", fontWeight: "800" }}>+</Text>
+      <View style={styles.top}>
+        <Text style={styles.title}>Profil</Text>
+        <View style={{ flexDirection: "row", alignItems: "center" }}>
+          <TouchableOpacity
+            onPress={() => { try { router.push("/profile-edit/edit"); } catch (_) {} }}
+            hitSlop={10}
+            style={{ marginRight: 14 }}
+          >
+            <Text style={{ fontSize: 18 }}>📷</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => { try { router.push("/settings"); } catch (_) {} }} hitSlop={10}>
+            <Text style={{ fontSize: 18 }}>⚙️</Text>
           </TouchableOpacity>
         </View>
-
-        <View style={styles.info}>
-          <Text style={styles.name}>{user.fullName} <Text style={{ color: "#ff6a00" }}>✓</Text></Text>
-          <Text style={styles.user}>@{user.username}</Text>
+      </View>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: 40 }}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => { setRefreshing(true); load(); }}
+            tintColor="#ff6a00"
+          />
+        }
+      >
+        <View style={styles.header}>
+          <View style={styles.av}>
+            {user.avatar_url ? (
+              <Image source={{ uri: user.avatar_url }} style={styles.avImg} contentFit="cover" />
+            ) : (
+              <Text style={styles.avLetter}>{(user.username || "?")[0].toUpperCase()}</Text>
+            )}
+          </View>
+          <Text style={styles.name}>{user.fullName || "Toi"}</Text>
+          <Text style={styles.user}>@{user.username || "boom.user"}</Text>
           {!!user.bio && <Text style={styles.bio}>{user.bio}</Text>}
           <View style={styles.stats}>
-            <View style={styles.stat}><Text style={styles.sn}>{user.posts}</Text><Text style={styles.sl}>Posts</Text></View>
-            <View style={styles.stat}><Text style={styles.sn}>{user.followers}</Text><Text style={styles.sl}>Abonnés</Text></View>
-            <View style={styles.stat}><Text style={styles.sn}>{user.following}</Text><Text style={styles.sl}>Abonnements</Text></View>
+            <View style={styles.stat}>
+              <Text style={styles.statN}>{user.posts}</Text>
+              <Text style={styles.statL}>Posts</Text>
+            </View>
+            <View style={styles.stat}>
+              <Text style={styles.statN}>{user.followers}</Text>
+              <Text style={styles.statL}>Abonnés</Text>
+            </View>
+            <View style={styles.stat}>
+              <Text style={styles.statN}>{user.following}</Text>
+              <Text style={styles.statL}>Abonnements</Text>
+            </View>
           </View>
-          <View style={styles.actions}>
-            <TouchableOpacity style={styles.edit} onPress={() => go("/profile-edit/edit", "Modifier")}>
-              <Text style={styles.editT}>Modifier</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.iconBtn} onPress={() => go("/profile-edit/qr", "QR")}>
-              <Text style={{ color: "#fff" }}>QR</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.iconBtn} onPress={() => go("/settings", "Réglages")}>
-              <Text style={{ color: "#fff" }}>⚙️</Text>
-            </TouchableOpacity>
-          </View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 12 }}>
-            {chips.map(([label, path]) => (
-              <TouchableOpacity key={label} style={styles.chip} onPress={() => go(path, label)}>
-                <Text style={styles.chipT}>{label}</Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
+          <TouchableOpacity
+            style={styles.editBtn}
+            onPress={() => { try { router.push("/profile-edit/edit"); } catch (_) {} }}
+          >
+            <Text style={styles.editT}>Modifier le profil</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.outBtn} onPress={onLogout}>
+            <Text style={styles.outT}>Se deconnecter</Text>
+          </TouchableOpacity>
         </View>
-
-        <View style={styles.audRow}>
-{["Public","Privé","Avec mes amis","Moi uniquement"].map((a)=>(
-<TouchableOpacity key={a} style={[styles.audBtn, audience===a && styles.audBtnOn]} onPress={()=>setAudience(a)}><Text style={[styles.audTxt, audience===a && styles.audTxtOn]}>{a}</Text></TouchableOpacity>
-))}
-</View>
-{loading ? (
-          <ActivityIndicator color="#ff6a00" style={{ marginTop: 20 }} />
-        ) : grid.length === 0 ? (
-          <Text style={styles.empty}>Aucune publication pour le moment</Text>
-        ) : (
-          <View style={styles.grid}>
-            {grid.map((g) => (
-              <TouchableOpacity key={g.id} onPress={() => Alert.alert("BOOM", "Détail post : bientôt")}>
-                <Image source={{ uri: g.uri }} style={{ width: cell, height: cell, backgroundColor: "#111", borderRadius: 10 }} contentFit="cover" />
-              </TouchableOpacity>
-            ))}
-          </View>
-        )}
-
-        <TouchableOpacity style={styles.reward} onPress={onReward} disabled={rewardLoading}>
-          {rewardLoading ? <ActivityIndicator color="#fff" /> : <Text style={styles.btnT}>Regarder une pub</Text>}
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.logout} onPress={logout}>
-          <Text style={styles.btnT}>Se déconnecter</Text>
-        </TouchableOpacity>
-        <AdBanner />
+        <View style={styles.grid}>
+          {grid.length === 0 ? (
+            <Text style={styles.empty}>Aucune publication</Text>
+          ) : (
+            grid.map((p) => (
+              <View key={String(p.id)} style={{ width: cell, height: cell * 1.2, margin: 1 }}>
+                <Image
+                  source={{ uri: p.media_url || p.image_url }}
+                  style={{ width: "100%", height: "100%", backgroundColor: "#141414" }}
+                  contentFit="cover"
+                />
+              </View>
+            ))
+          )}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-audRow:{flexDirection:"row",flexWrap:"wrap",gap:8,paddingHorizontal:16,marginTop:14,marginBottom:4},audBtn:{borderWidth:1,borderColor:"#333",backgroundColor:"#141414",paddingVertical:7,paddingHorizontal:12,borderRadius:999},audBtnOn:{borderColor:"#ff6a00",backgroundColor:"#ff6a00"},audTxt:{color:"#ccc",fontSize:12,fontWeight:"700"},audTxtOn:{color:"#fff"},
   root: { flex: 1, backgroundColor: "#0a0a0a" },
-  cover: { width: "100%", height: 160, backgroundColor: "#1a1a1a" },
-  avatarWrap: { alignItems: "center", marginTop: -40 },
-  avatar: { width: 96, height: 96, borderRadius: 48, borderWidth: 3, borderColor: "#0a0a0a", backgroundColor: "#222" },
-  plus: { position: "absolute", right: "38%", bottom: 0, backgroundColor: "#ff6a00", width: 24, height: 24, borderRadius: 12, alignItems: "center", justifyContent: "center" },
-  info: { paddingHorizontal: 16, marginTop: 8 },
-  name: { color: "#fff", fontWeight: "900", fontSize: 22, textAlign: "center" },
-  user: { color: "#888", textAlign: "center", marginTop: 2 },
-  bio: { color: "#ccc", textAlign: "center", marginTop: 8, fontSize: 14, lineHeight: 20 },
-  stats: { flexDirection: "row", justifyContent: "center", gap: 28, marginTop: 14 },
-  stat: { alignItems: "center" },
-  sn: { color: "#fff", fontWeight: "800", fontSize: 18 },
-  sl: { color: "#888", fontSize: 13 },
-  actions: { flexDirection: "row", justifyContent: "center", gap: 8, marginTop: 14 },
-  edit: { backgroundColor: "#ff6a00", borderRadius: 14, paddingHorizontal: 22, paddingVertical: 12 },
-  editT: { color: "#fff", fontWeight: "800" },
-  iconBtn: { backgroundColor: "#262626", borderRadius: 14, paddingHorizontal: 16, paddingVertical: 12 },
-  chip: { backgroundColor: "#141414", borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6, marginRight: 8, borderWidth: 1, borderColor: "#2a2a2a" },
-  chipT: { color: "#fff", fontSize: 12, fontWeight: "600" },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: 2, marginTop: 16 },
-  empty: { color: "#888", textAlign: "center", marginTop: 30, marginBottom: 10 },
-  reward: { marginHorizontal: 16, marginTop: 16, backgroundColor: "#262626", borderRadius: 16, padding: 16, alignItems: "center" },
-  logout: { marginHorizontal: 16, marginTop: 10, marginBottom: 28, backgroundColor: "#ff6a00", borderRadius: 16, padding: 16, alignItems: "center" },
-  btnT: { color: "#fff", fontWeight: "800" },
+  top: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    marginBottom: 8,
+  },
+  title: { color: "#fff", fontWeight: "900", fontSize: 20 },
+  header: { alignItems: "center", paddingHorizontal: 16 },
+  av: {
+    width: 88,
+    height: 88,
+    borderRadius: 44,
+    backgroundColor: "#1a1a1a",
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+  },
+  avImg: { width: 88, height: 88 },
+  avLetter: { color: "#ff6a00", fontWeight: "900", fontSize: 32 },
+  name: { color: "#fff", fontWeight: "800", fontSize: 18, marginTop: 12 },
+  user: { color: "#a3a3a3", marginTop: 2 },
+  bio: { color: "#ccc", marginTop: 8, textAlign: "center" },
+  stats: { flexDirection: "row", justifyContent: "center", marginTop: 16 },
+  stat: { alignItems: "center", marginHorizontal: 14 },
+  statN: { color: "#fff", fontWeight: "900", fontSize: 16 },
+  statL: { color: "#a3a3a3", fontSize: 12, marginTop: 2 },
+  editBtn: {
+    marginTop: 16,
+    backgroundColor: "#141414",
+    borderRadius: 12,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderWidth: 1,
+    borderColor: "#2a2a2a",
+  },
+  editT: { color: "#fff", fontWeight: "700" },
+  outBtn: { marginTop: 10, padding: 10 },
+  outT: { color: "#ff6a00", fontWeight: "700" },
+  grid: { flexDirection: "row", flexWrap: "wrap", marginTop: 16, paddingHorizontal: 1 },
+  empty: { color: "#666", textAlign: "center", width: "100%", marginTop: 24 },
 });
