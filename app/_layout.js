@@ -19,8 +19,8 @@ export default function RootLayout() {
   useEffect(() => {
     (async () => {
       try {
-        await initAds();
-try{await initNotifications();}catch(_){}
+        initAds();
+try{initNotifications();}catch(_){}
       } catch (_) {}
       setReady(true);
       try {
