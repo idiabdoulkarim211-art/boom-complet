@@ -17,9 +17,9 @@ async function goHome() {
   // petit délai pour laisser AsyncStorage finir (évite écran blanc)
   setTimeout(() => {
     try {
-      router.replace("/(tabs)/index");
+      router.replace("/(tabs)");
     } catch (_) {
-      try { router.push("/(tabs)/index"); } catch (_) {}
+      try { router.push("/(tabs)"); } catch (_) {}
     }
   }, 80);
 }
@@ -53,7 +53,7 @@ export default function Index() {
         if (session && !cancelled) {
           await AsyncStorage.setItem("boom-logged", "true");
           setTimeout(() => {
-            try { router.replace("/(tabs)/index"); } catch (_) {}
+            try { router.replace("/(tabs)"); } catch (_) {}
           }, 50);
           return;
         }
