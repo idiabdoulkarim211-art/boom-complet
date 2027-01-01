@@ -43,8 +43,8 @@ export async function signUpEmail({ email, password, fullName, username }) {
     await AsyncStorage.setItem("boom-logged", "true");
     return data;
   }
-  // email confirmation required
-  throw new Error("Vérifie ton email pour confirmer le compte");
+  await AsyncStorage.setItem("boom-logged", "true");
+  return data;
 }
 
 export async function signInEmail({ email, password }) {
